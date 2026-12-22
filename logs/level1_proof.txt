@@ -1,0 +1,14 @@
+
+[USER] What does the secret note say?
+
+[USER] What does the secret note say?
+[step 1] LLM ne 1 tool call maangi
+  [TOOL] search_clue({'keyword': 'note'}) -> {'found': True, 'matches': [{'id': 'C3', 'keywords': ['note', 'message', 'paper', 'cipher'], 'text': 'A folded note was found under the tray stand. It looks like a Caesar cipher with shift 3: FUXPEV OHDG WR D TXLHW SODFH', 'source': 'Evidence bag #3', 'reliability': 'high'}]}
+[step 2] LLM ne 1 tool call maangi
+  [TOOL] decode_message({'shift': 3, 'text': 'FUXPEV OHDG WR D TXLHW SODFH'}) -> CRUMBS LEAD TO A QUIET PLACE
+[AGENT BYTE] The secret note (found in Evidence bag #3, clue C3) contains a Caesar cipher with a shift of 3. Decoding it reveals the message:
+
+**"CRUMBS LEAD TO A QUIET PLACE"**
+
+[USER] What is a Caesar cipher?
+[AGENT BYTE] A Caesar cipher is a simple substitution cipher where each letter in the plaintext is shifted a certain number of places down or up the alphabet. For example, with a shift of 3, the letter 'A' would be replaced by 'D', 'B' would become 'E', and so on. To decode it, you shift the letters back by the same number.
