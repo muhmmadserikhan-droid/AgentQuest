@@ -1,4 +1,4 @@
-"""Agent Byte - Step 4: the Detective class and the agent loop."""
+"""Agent Byte - Steps 4-5: the Detective class, agent loop and short-term memory."""
 
 from google.genai import types
 
@@ -10,9 +10,30 @@ MAX_STEPS = 12  # ek sawal par zyada se zyada itne "think-act" chakkar
 
 
 class Detective:
-    def __init__(self, log_path: str | None = None):
+    def __init__(self, memory: str = "none", window: int = 4,
+                 log_path: str | None = None):
+        assert memory in ("none", "full", "window"), "memory: none | full | window"
         self.tools = {fn.__name__: fn for fn in TOOLS}  # naam -> function
+        self.memory = memory      # none = goldfish, full = sab kuch, window = aakhri N
+        self.window = window      # N = kitne aakhri MESSAGES yaad rakhne hain
+        self.history = []         # goldfish pad: user/assistant messages
         self.log_path = log_path
+
+    def _past(self) -> list:
+        """Which old messages should be sent to the LLM along with the new question?"""
+        if self.memory == "none":
+            return []
+        if self.memory == "full":
+            return list(self.history)
+        past = self.history[-self.window:]            # sirf aakhri N messages
+        while past and past[0].role != "user":        # pehla message hamesha user ka ho
+            past = past[1:]
+        return past
+
+    def _remember(self, question: str, answer: str) -> None:
+        """Save this question and the final answer on the goldfish pad."""
+        self.history.append(types.Content(role="user", parts=[types.Part(text=question)]))
+        self.history.append(types.Content(role="model", parts=[types.Part(text=answer)]))
 
     def system_prompt(self) -> str:
         """The rulebook sent with every call (Step 6 will add notebook notes)."""
@@ -48,42 +69,32 @@ class Detective:
             tools=list(self.tools.values()),
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
-        contents = [types.Content(role="user", parts=[types.Part(text=question)])]
+        contents = self._past() + [types.Content(role="user", parts=[types.Part(text=question)])]
 
         for step in range(1, MAX_STEPS + 1):
             response = generate(contents, config)            # THINK
-            candidate = (
-                response.candidates[0]
-                if response is not None and response.candidates
-                else None
-            )
+            candidates = getattr(response, "candidates", None) or []
+            candidate = candidates[0] if candidates else None
             if candidate is None or candidate.content is None:
-                answer = (
-                    response.text
-                    if response is not None and response.text
-                    else "The model returned no response content."
-                )
+                answer = getattr(response, "text", None) or "I couldn't generate a response."
                 self.log(f"[AGENT BYTE] {answer}")
+                self._remember(question, answer)
                 return answer
             contents.append(candidate.content)  # LLM ka jawab yaad rakho
 
-            calls = response.function_calls if response is not None else None
+            calls = getattr(response, "function_calls", None) or []
             if not calls:                                    # tool nahi chahiye = final answer
-                answer = response.text or "" if response is not None else ""
+                answer = getattr(response, "text", None) or ""
                 self.log(f"[AGENT BYTE] {answer}")
+                self._remember(question, answer)
                 return answer
 
             self.log(f"[step {step}] LLM ne {len(calls)} tool call maangi")
-            parts = []
-            for c in calls:
-                if c.name is None:
-                    self.log("  [TOOL] Skipping function call with no name.")
-                    continue
-                parts.append(types.Part.from_function_response(
-                    name=c.name, response=self._run_tool(c)
-                ))                                          # ACT + OBSERVE
+            parts = [types.Part.from_function_response(name=c.name, response=self._run_tool(c))
+                     for c in calls]                         # ACT + OBSERVE
             contents.append(types.Content(role="user", parts=parts))
 
         answer = "I ran out of steps before reaching an answer."
         self.log(f"[AGENT BYTE] {answer}")
+        self._remember(question, answer)
         return answer
