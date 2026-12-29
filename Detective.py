@@ -3,7 +3,8 @@
 from google.genai import types
 
 from agent_byte import generate
-from prompt import BASE_PROMPT
+from notebook import MEMORY_TOOLS, nb_load
+from prompt import BASE_PROMPT, MEMORY_RULES
 from tools import TOOLS
 
 MAX_STEPS = 12  # ek sawal par zyada se zyada itne "think-act" chakkar
@@ -13,7 +14,7 @@ class Detective:
     def __init__(self, memory: str = "none", window: int = 4,
                  log_path: str | None = None):
         assert memory in ("none", "full", "window"), "memory: none | full | window"
-        self.tools = {fn.__name__: fn for fn in TOOLS}  # naam -> function
+        self.tools = {fn.__name__: fn for fn in TOOLS + MEMORY_TOOLS}   # naam -> function
         self.memory = memory      # none = goldfish, full = sab kuch, window = aakhri N
         self.window = window      # N = kitne aakhri MESSAGES yaad rakhne hain
         self.history = []         # goldfish pad: user/assistant messages
@@ -35,9 +36,18 @@ class Detective:
         self.history.append(types.Content(role="user", parts=[types.Part(text=question)]))
         self.history.append(types.Content(role="model", parts=[types.Part(text=answer)]))
 
+    def _notebook_section(self) -> str:
+        """Active notes from disk, formatted for the prompt (habit 1: load on startup)."""
+        active = [n for n in nb_load() if n["status"] == "active"]
+        if not active:
+            return "CASE NOTEBOOK (active notes)\n(empty - no notes yet)\n"
+        lines = [f"#{n['id']} [{n['kind']}] {n['text']} "
+                 f"(source: {n['source']}, confidence {n['confidence']})" for n in active]
+        return "CASE NOTEBOOK (active notes)\n" + "\n".join(lines) + "\n"
+
     def system_prompt(self) -> str:
-        """The rulebook sent with every call (Step 6 will add notebook notes)."""
-        return BASE_PROMPT
+        """Rulebook + memory habits + the notebook as it is right now."""
+        return BASE_PROMPT + "\n" + MEMORY_RULES + "\n" + self._notebook_section()
 
     def log(self, message: str) -> None:
         """Print a line and also append it to the log file (if any)."""

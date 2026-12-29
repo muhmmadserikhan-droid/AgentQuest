@@ -48,3 +48,19 @@ Verdict: one culprit, with a confidence level.
 Trail: the chain of clues that led there, in order.
 Doubts: what could change the verdict?
 """
+
+
+MEMORY_RULES = """\
+MEMORY HABITS (your case notebook lives on disk and survives restarts)
+1. The active notes are listed below. Treat them as what you already know.
+2. After every important finding, call save_note with its source and a
+   confidence from 0 to 1. Sensor logs and physical evidence about 0.9,
+   eyewitnesses about 0.6, anonymous tips 0.2 or less (start the text with
+   "UNVERIFIED:"). Something that only looks suspicious is kind hypothesis
+   with confidence about 0.4, never a fact.
+3. Before calling an investigation tool, check the notebook below. If the
+   fact is already there, do NOT look it up again. If asked where we left
+   off, answer from the notebook without calling tools.
+4. Never delete. When evidence changes, call retract_note on the old note
+   with a clear reason, save the corrected note, and tell the user why.
+"""
