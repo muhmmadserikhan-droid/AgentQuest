@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "kind": "clue",
+    "text": "The theft window is from 13:00 to 13:30 (C1).",
+    "source": "Cafeteria CCTV (C1)",
+    "confidence": 1,
+    "status": "active",
+    "retract_reason": null,
+    "timestamp": "2026-12-30T14:28:20"
+  },
+  {
+    "id": 2,
+    "kind": "clue",
+    "text": "A folded note was found under the tray stand with Caesar cipher shift 3: FUXPEV OHDG WR D TXLHW SODFH (C3).",
+    "source": "Evidence bag #3 (C3)",
+    "confidence": 1,
+    "status": "active",
+    "retract_reason": null,
+    "timestamp": "2026-12-30T14:28:21"
+  },
+  {
+    "id": 3,
+    "kind": "suspect_status",
+    "text": "Prof. Pixel was at Lecture Hall B until 13:45. Travel time to Cafeteria is 10 minutes. Earliest arrival is 13:55, which is after the theft window (13:00-13:30). Could do it? NO. (C2)",
+    "source": "Class camera + QR attendance (Prof. Pixel) + travel_time",
+    "confidence": 0.9,
+    "status": "active",
+    "retract_reason": null,
+    "timestamp": "2026-12-30T14:28:36"
+  },
+  {
+    "id": 4,
+    "kind": "suspect_status",
+    "text": "Chef Tensor was at Kitchen until 13:35. Travel time to Cafeteria is 2 minutes. Earliest arrival is 13:37, which is after the theft window (13:00-13:30). Could do it? NO. (C4)",
+    "source": "Steam-room camera (Chef Tensor) + travel_time",
+    "confidence": 0.9,
+    "status": "active",
+    "retract_reason": null,
+    "timestamp": "2026-12-30T14:28:43"
+  }
+]

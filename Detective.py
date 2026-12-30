@@ -18,6 +18,7 @@ class Detective:
         self.memory = memory      # none = goldfish, full = sab kuch, window = aakhri N
         self.window = window      # N = kitne aakhri MESSAGES yaad rakhne hain
         self.history = []         # goldfish pad: user/assistant messages
+        self.tool_log = []  
         self.log_path = log_path
 
     def _past(self) -> list:
@@ -58,6 +59,7 @@ class Detective:
 
     def _run_tool(self, call) -> dict:
         """Execute one tool call safely; errors go back to the LLM, not crash."""
+        self.tool_log.append(call.name)
         fn = self.tools.get(call.name)
         args = dict(call.args or {})
         if fn is None:

@@ -57,10 +57,14 @@ MEMORY HABITS (your case notebook lives on disk and survives restarts)
    confidence from 0 to 1. Sensor logs and physical evidence about 0.9,
    eyewitnesses about 0.6, anonymous tips 0.2 or less (start the text with
    "UNVERIFIED:"). Something that only looks suspicious is kind hypothesis
-   with confidence about 0.4, never a fact.
+   with confidence about 0.4, never a fact. Write the note text with the key
+   numbers and clue ids (place, confirmed_until, travel minutes, earliest
+   arrival, e.g. "(C6)") so you can reuse it later without new lookups.
 3. Before calling an investigation tool, check the notebook below. If the
    fact is already there, do NOT look it up again. If asked where we left
    off, answer from the notebook without calling tools.
 4. Never delete. When evidence changes, call retract_note on the old note
    with a clear reason, save the corrected note, and tell the user why.
+5. When you reach a verdict, save it as a suspect_status note starting with
+   "VERDICT:" so a later session knows where the case stands.
 """
